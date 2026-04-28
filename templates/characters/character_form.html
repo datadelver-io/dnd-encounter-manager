@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit {{ object.name }}{% else %}New Character{% endif %} — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% if object %}Edit {{ object.name }}{% else %}New Character{% endif %}</h1>
+</div>
+
+<form method="post" class="form-card">
+  {% csrf_token %}
+
+  <fieldset class="form-section">
+    <legend>Basic Info</legend>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">{{ form.name.label }}</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="field-errors">{{ form.name.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ form.race.label }}</label>
+        {{ form.race }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ form.char_class.label }}</label>
+        {{ form.char_class }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ form.level.label }}</label>
+        {{ form.level }}
+      </div>
+    </div>
+    <div class="form-group form-group-inline">
+      {{ form.is_npc }}
+      <label class="form-label-inline">{{ form.is_npc.label }} (NPC/Monster)</label>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-section">
+    <legend>Combat Stats</legend>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">{{ form.hp_max.label }}</label>
+        {{ form.hp_max }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ form.hp_current.label }}</label>
+        {{ form.hp_current }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ form.armor_class.label }}</label>
+        {{ form.armor_class }}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-section">
+    <legend>
+      Ability Scores
+      <button type="button" id="roll-all-stats" class="btn btn-secondary btn-sm" style="margin-left:1rem">🎲 Roll Stats (4d6 drop lowest)</button>
+    </legend>
+    <div class="stat-inputs-grid">
+      <div class="stat-input-cell" data-stat="strength">
+        <label class="stat-input-label">STRENGTH</label>
+        {{ form.strength }}
+        <div class="live-modifier" id="mod_strength">+0</div>
+      </div>
+      <div class="stat-input-cell" data-stat="dexterity">
+        <label class="stat-input-label">DEXTERITY</label>
+        {{ form.dexterity }}
+        <div class="live-modifier" id="mod_dexterity">+0</div>
+      </div>
+      <div class="stat-input-cell" data-stat="constitution">
+        <label class="stat-input-label">CONSTITUTION</label>
+        {{ form.constitution }}
+        <div class="live-modifier" id="mod_constitution">+0</div>
+      </div>
+      <div class="stat-input-cell" data-stat="intelligence">
+        <label class="stat-input-label">INTELLIGENCE</label>
+        {{ form.intelligence }}
+        <div class="live-modifier" id="mod_intelligence">+0</div>
+      </div>
+      <div class="stat-input-cell" data-stat="wisdom">
+        <label class="stat-input-label">WISDOM</label>
+        {{ form.wisdom }}
+        <div class="live-modifier" id="mod_wisdom">+0</div>
+      </div>
+      <div class="stat-input-cell" data-stat="charisma">
+        <label class="stat-input-label">CHARISMA</label>
+        {{ form.charisma }}
+        <div class="live-modifier" id="mod_charisma">+0</div>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% if object %}Save Changes{% else %}Create Character{% endif %}</button>
+    {% if object %}
+    <a href="{% url 'characters:detail' object.pk %}" class="btn btn-secondary">Cancel</a>
+    {% else %}
+    <a href="{% url 'characters:list' %}" class="btn btn-secondary">Cancel</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

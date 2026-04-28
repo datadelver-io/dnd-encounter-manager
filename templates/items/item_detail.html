@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ item.name }}</h1>
+    <span class="badge badge-item-{{ item.item_type }}">{{ item.get_item_type_display }}</span>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'items:edit' item.pk %}" class="btn btn-secondary">Edit</a>
+    <a href="{% url 'items:delete' item.pk %}" class="btn btn-danger">Delete</a>
+  </div>
+</div>
+
+<div class="detail-card">
+  <div class="item-meta">
+    <span><strong>Weight:</strong> {{ item.weight }} lb</span>
+    <span><strong>Value:</strong> {{ item.value_gp }} gp</span>
+  </div>
+  {% if item.description %}
+  <p class="item-description">{{ item.description }}</p>
+  {% endif %}
+
+  {% if item.item_type == 'weapon' and item.weapon_detail %}
+  <div class="item-stats-block">
+    <h3>Weapon Stats</h3>
+    <div class="item-stats-row">
+      <div><strong>Damage</strong><br>{{ item.weapon_detail.damage_dice }}</div>
+      <div><strong>Damage Type</strong><br>{{ item.weapon_detail.get_damage_type_display }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if item.item_type == 'armor' and item.armor_detail %}
+  <div class="item-stats-block">
+    <h3>Armor Stats</h3>
+    <div class="item-stats-row">
+      <div><strong>AC Bonus</strong><br>+{{ item.armor_detail.ac_bonus }}</div>
+      <div><strong>Armor Type</strong><br>{{ item.armor_detail.get_armor_type_display }}</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Characters — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Characters</h1>
+  <a href="{% url 'characters:create' %}" class="btn btn-primary">+ New Character</a>
+</div>
+
+<div class="filter-bar">
+  <a href="?" class="btn btn-filter {% if not current_type %}active{% endif %}">All</a>
+  <a href="?type=pc" class="btn btn-filter {% if current_type == 'pc' %}active{% endif %}">PCs</a>
+  <a href="?type=npc" class="btn btn-filter {% if current_type == 'npc' %}active{% endif %}">NPCs / Monsters</a>
+</div>
+
+{% if characters %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>Name</th><th>Race</th><th>Class</th><th>Level</th>
+      <th>HP</th><th>AC</th><th>Type</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for char in characters %}
+    <tr>
+      <td><a href="{% url 'characters:detail' char.pk %}">{{ char.name }}</a></td>
+      <td>{{ char.get_race_display }}</td>
+      <td>{{ char.get_char_class_display }}</td>
+      <td>{{ char.level }}</td>
+      <td>{{ char.hp_current }}/{{ char.hp_max }}</td>
+      <td>{{ char.armor_class }}</td>
+      <td><span class="badge {% if char.is_npc %}badge-npc{% else %}badge-pc{% endif %}">{% if char.is_npc %}NPC{% else %}PC{% endif %}</span></td>
+      <td class="table-actions">
+        <a href="{% url 'characters:detail' char.pk %}" class="btn btn-secondary btn-xs">View</a>
+        <a href="{% url 'characters:edit' char.pk %}" class="btn btn-secondary btn-xs">Edit</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="empty-state-box">
+  <p>No characters found. <a href="{% url 'characters:create' %}">Create your first character</a></p>
+</div>
+{% endif %}
+{% endblock %}

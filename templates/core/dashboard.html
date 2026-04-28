@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p class="page-subtitle">Welcome back, {{ request.user.username }}</p>
+</div>
+
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-card-value">{{ character_count }}</div>
+    <div class="stat-card-label">Characters</div>
+    <a href="{% url 'characters:list' %}" class="stat-card-link">View All</a>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-value">{{ item_count }}</div>
+    <div class="stat-card-label">Items</div>
+    <a href="{% url 'items:list' %}" class="stat-card-link">View All</a>
+  </div>
+  <div class="stat-card stat-card-active">
+    <div class="stat-card-value">{{ active_encounter_count }}</div>
+    <div class="stat-card-label">Active Encounters</div>
+    <a href="{% url 'encounters:list' %}?status=active" class="stat-card-link">View All</a>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <section class="dashboard-section">
+    <div class="section-header">
+      <h2>Recent Encounters</h2>
+      <a href="{% url 'encounters:create' %}" class="btn btn-primary btn-sm">New Encounter</a>
+    </div>
+    {% if recent_encounters %}
+    <table class="table">
+      <thead>
+        <tr><th>Name</th><th>Status</th><th>Round</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for enc in recent_encounters %}
+        <tr>
+          <td><a href="{% url 'encounters:detail' enc.pk %}">{{ enc.name }}</a></td>
+          <td><span class="badge badge-{{ enc.status }}">{{ enc.get_status_display }}</span></td>
+          <td>{{ enc.current_round }}</td>
+          <td><a href="{% url 'encounters:detail' enc.pk %}" class="btn btn-secondary btn-xs">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No encounters yet. <a href="{% url 'encounters:create' %}">Create one</a></p>
+    {% endif %}
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-header">
+      <h2>Recent Characters</h2>
+      <a href="{% url 'characters:create' %}" class="btn btn-primary btn-sm">New Character</a>
+    </div>
+    {% if recent_characters %}
+    <table class="table">
+      <thead>
+        <tr><th>Name</th><th>Class</th><th>Level</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for char in recent_characters %}
+        <tr>
+          <td><a href="{% url 'characters:detail' char.pk %}">{{ char.name }}</a></td>
+          <td>{{ char.get_char_class_display }}</td>
+          <td>{{ char.level }}</td>
+          <td><a href="{% url 'characters:detail' char.pk %}" class="btn btn-secondary btn-xs">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No characters yet. <a href="{% url 'characters:create' %}">Create one</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

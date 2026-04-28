@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ character.name }} — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="confirm-delete-card">
+  <h1>Delete Character</h1>
+  <p>Are you sure you want to delete <strong>{{ character.name }}</strong>? This action cannot be undone.</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'characters:detail' character.pk %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

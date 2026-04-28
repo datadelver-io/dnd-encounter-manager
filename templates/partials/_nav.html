@@ -1,0 +1,26 @@
+{% load static %}
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{% url 'core:home' %}" class="nav-brand">⚔ D&D Encounter Manager</a>
+    {% if user.is_authenticated %}
+    <ul class="nav-links">
+      <li><a href="{% url 'core:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+      <li><a href="{% url 'characters:list' %}" class="{% if 'characters' in request.resolver_match.app_name %}active{% endif %}">Characters</a></li>
+      <li><a href="{% url 'items:list' %}" class="{% if 'items' in request.resolver_match.app_name %}active{% endif %}">Items</a></li>
+      <li><a href="{% url 'encounters:list' %}" class="{% if 'encounters' in request.resolver_match.app_name %}active{% endif %}">Encounters</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="nav-username">{{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn-nav-logout">Logout</button>
+      </form>
+    </div>
+    {% else %}
+    <ul class="nav-links">
+      <li><a href="{% url 'login' %}">Login</a></li>
+      <li><a href="{% url 'core:register' %}">Register</a></li>
+    </ul>
+    {% endif %}
+  </div>
+</nav>

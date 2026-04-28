@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Equipment — {{ character.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ character.name }}'s Equipment</h1>
+  <a href="{% url 'characters:detail' character.pk %}" class="btn btn-secondary">Back to Character</a>
+</div>
+
+<form method="post" class="form-card">
+  {% csrf_token %}
+  <div class="equipment-manage-grid">
+    {% for slot in slots %}
+    <div class="equipment-manage-slot">
+      <label class="form-label slot-label">{{ slot.get_slot_display }}</label>
+      <select name="slot_{{ slot.slot }}" class="form-control">
+        <option value="">— Empty —</option>
+        {% for item in inventory_items %}
+        <option value="{{ item.pk }}" {% if slot.item and slot.item.pk == item.pk %}selected{% endif %}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="form-actions" style="margin-top:1.5rem">
+    <button type="submit" class="btn btn-primary">Save Equipment</button>
+    <a href="{% url 'characters:detail' character.pk %}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

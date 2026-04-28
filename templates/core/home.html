@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-content">
+    <h1 class="hero-title">D&D Encounter Manager</h1>
+    <p class="hero-subtitle">Track your battles, manage your party, and conquer every encounter.</p>
+    <div class="hero-actions">
+      <a href="{% url 'core:register' %}" class="btn btn-primary btn-large">Begin Your Journey</a>
+      <a href="{% url 'login' %}" class="btn btn-secondary btn-large">Login</a>
+    </div>
+  </div>
+</div>
+<div class="features-grid">
+  <div class="feature-card">
+    <div class="feature-icon">⚔</div>
+    <h3>Characters</h3>
+    <p>Create heroes and monsters with full stat blocks, inventory, and equipment slots.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🎒</div>
+    <h3>Items</h3>
+    <p>Build an item catalog with weapons, armor, consumables, and magical loot.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🎲</div>
+    <h3>Encounters</h3>
+    <p>Manage initiative order, track HP, and advance turns with a single click.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% with c=character %}
+<div class="stat-block-grid">
+  {% for stat_name, stat_val, mod in stats %}
+  <div class="stat-cell">
+    <div class="stat-label">{{ stat_name }}</div>
+    <div class="stat-value">{{ stat_val }}</div>
+    <div class="stat-modifier">{% if mod >= 0 %}+{% endif %}{{ mod }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endwith %}

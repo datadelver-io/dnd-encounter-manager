@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ encounter.name }} — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ encounter.name }}</h1>
+    <div class="encounter-status-row">
+      <span class="badge badge-{{ encounter.status }}">{{ encounter.get_status_display }}</span>
+      <span class="round-counter">Round <strong>{{ encounter.current_round }}</strong></span>
+    </div>
+  </div>
+  <div class="page-actions">
+    {% if encounter.status == 'pending' %}
+    <form method="post" action="{% url 'encounters:start' encounter.pk %}" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">⚔ Start Encounter</button>
+    </form>
+    {% elif encounter.status == 'active' %}
+    <form method="post" action="{% url 'encounters:next_turn' encounter.pk %}" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Next Turn ▶</button>
+    </form>
+    <form method="post" action="{% url 'encounters:complete' encounter.pk %}" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary" onclick="return confirm('Mark encounter as completed?')">Complete</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'encounters:battle_map' encounter.pk %}" class="btn btn-secondary">⚔ Battle Map</a>
+    <a href="{% url 'encounters:edit' encounter.pk %}" class="btn btn-secondary">Edit</a>
+  </div>
+</div>
+
+{% if encounter.description %}
+<p class="encounter-description">{{ encounter.description }}</p>
+{% endif %}
+
+{% if encounter.status == 'pending' %}
+<section class="encounter-section">
+  <div class="section-header">
+    <h2>Set Initiative</h2>
+  </div>
+  {% if combatants %}
+  <form method="post" action="{% url 'encounters:set_initiative' encounter.pk %}">
+    {% csrf_token %}
+    <table class="table">
+      <thead><tr><th>Combatant</th><th>Initiative</th><th></th></tr></thead>
+      <tbody>
+        {% for c in combatants %}
+        <tr>
+          <td>{{ c.character.name }} <span class="text-muted">— HP {{ c.hp_current }}/{{ c.hp_max }}</span></td>
+          <td>
+            <input type="number" name="initiative_{{ c.pk }}" value="{{ c.initiative|default:'' }}"
+              class="form-control initiative-input" style="width:80px" min="1" max="30">
+          </td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-xs roll-initiative" data-target="initiative_{{ c.pk }}">🎲 Roll d20</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Save Initiative</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="encounter-section">
+  <div class="section-header">
+    <h2>Combatants</h2>
+  </div>
+  {% if combatants %}
+  <div class="combatant-list">
+    {% for c in combatants %}
+    <div class="combatant-row {% if c.is_current_turn %}combatant-active{% endif %} {% if not c.is_active %}combatant-inactive{% endif %}">
+      <div class="combatant-turn-indicator">{% if c.is_current_turn %}▶{% endif %}</div>
+      <div class="combatant-info">
+        <div class="combatant-name">
+          <a href="{% url 'characters:detail' c.character.pk %}">{{ c.character.name }}</a>
+          {% if c.character.is_npc %}<span class="badge badge-npc">NPC</span>{% endif %}
+        </div>
+        <div class="combatant-meta">
+          Initiative: <strong>{{ c.initiative|default:"—" }}</strong>
+          &nbsp;|&nbsp; AC: <strong>{{ c.character.armor_class }}</strong>
+        </div>
+      </div>
+      <div class="combatant-hp">
+        <div class="hp-display">{{ c.hp_current }}<span class="hp-sep">/</span>{{ c.hp_max }}</div>
+        <div class="hp-bar-container">
+          <div class="hp-bar {% if c.hp_percent < 25 %}hp-critical{% endif %}" style="width:{{ c.hp_percent }}%"></div>
+        </div>
+      </div>
+      {% if encounter.status == 'active' %}
+      <div class="combatant-actions">
+        <form method="post" action="{% url 'encounters:update_hp' encounter.pk c.pk %}" class="hp-form">
+          {% csrf_token %}
+          <input type="number" name="delta" placeholder="±HP" class="form-control hp-input" style="width:70px">
+          <button type="submit" class="btn btn-secondary btn-xs">Apply</button>
+        </form>
+      </div>
+      {% endif %}
+      <div class="combatant-remove">
+        {% if encounter.status != 'active' %}
+        <form method="post" action="{% url 'encounters:remove_combatant' encounter.pk c.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-xs" onclick="return confirm('Remove {{ c.character.name }}?')">✕</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-state">No combatants yet. Add characters below.</p>
+  {% endif %}
+</section>
+
+{% if encounter.status != 'completed' %}
+<section class="encounter-section">
+  <div class="section-header">
+    <h2>Add Combatant</h2>
+  </div>
+  {% if available_characters %}
+  <form method="post" action="{% url 'encounters:add_combatant' encounter.pk %}" class="add-combatant-form">
+    {% csrf_token %}
+    <select name="character_id" class="form-control" style="width:auto;display:inline-block">
+      <option value="">— Select character —</option>
+      {% for char in available_characters %}
+      <option value="{{ char.pk }}">{{ char.name }} ({{ char.get_char_class_display }} Lvl {{ char.level }})</option>
+      {% endfor %}
+    </select>
+    <input type="number" name="initiative" placeholder="Initiative" class="form-control" style="width:100px;display:inline-block">
+    <button type="button" class="btn btn-secondary btn-sm roll-new-initiative">🎲</button>
+    <button type="submit" class="btn btn-primary btn-sm">Add</button>
+  </form>
+  {% else %}
+  <p class="text-muted">All your characters are already in this encounter.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

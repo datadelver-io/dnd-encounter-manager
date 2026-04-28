@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Battle Map — {{ encounter.name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/battle_map.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="bm-header">
+  <div class="bm-header-left">
+    <a href="{% url 'encounters:detail' encounter.pk %}" class="btn btn-secondary btn-sm">← Back to Encounter</a>
+    <h1 class="bm-title">{{ encounter.name }} — Battle Map</h1>
+    <span class="badge badge-{{ encounter.status }}">{{ encounter.get_status_display }}</span>
+    <span class="round-counter">Round <strong>{{ encounter.current_round }}</strong></span>
+  </div>
+  <div class="bm-header-right">
+    <span class="bm-hint" id="bm-hint">Click a token to select it, then click a cell to move it</span>
+    <button id="clear-selection" class="btn btn-secondary btn-sm" style="display:none">✕ Deselect</button>
+  </div>
+</div>
+
+<div class="bm-layout">
+  <div class="bm-grid-wrapper">
+    <div class="bm-grid"
+         id="battle-grid"
+         style="--grid-cols: {{ encounter.grid_cols }}; --grid-rows: {{ encounter.grid_rows }}">
+      {% for row in grid_rows_range %}
+        {% for col in grid_cols_range %}
+        <div class="bm-cell"
+             data-x="{{ col }}"
+             data-y="{{ row }}"
+             id="cell-{{ col }}-{{ row }}">
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside class="bm-sidebar">
+    <h2 class="bm-sidebar-title">Initiative Order</h2>
+    <div class="bm-initiative-list" id="initiative-list">
+      {% for c in combatants %}
+      <div class="bm-combatant-row {% if c.is_current_turn %}bm-active{% endif %}"
+           id="sidebar-{{ c.pk }}"
+           data-combatant-id="{{ c.pk }}"
+           title="Click to select token">
+        <div class="bm-token-mini {% if c.character.is_npc %}token-npc{% else %}token-pc{% endif %} {% if c.is_current_turn %}token-active{% endif %}">
+          {{ c.character.name|slice:":2"|upper }}
+        </div>
+        <div class="bm-combatant-info">
+          <div class="bm-combatant-name">
+            {% if c.is_current_turn %}▶ {% endif %}{{ c.character.name }}
+            {% if c.character.is_npc %}<span class="badge badge-npc" style="font-size:0.6rem">NPC</span>{% endif %}
+          </div>
+          <div class="bm-hp-row">
+            <span class="bm-hp-text">{{ c.hp_current }}/{{ c.hp_max }} HP</span>
+            <div class="bm-hp-bar-container">
+              <div class="bm-hp-bar {% if c.hp_percent < 25 %}hp-critical{% endif %}"
+                   style="width:{{ c.hp_percent }}%"></div>
+            </div>
+          </div>
+          {% if c.grid_x is not None %}
+          <div class="bm-position-text">📍 ({{ c.grid_x }}, {{ c.grid_y }})</div>
+          {% else %}
+          <div class="bm-position-text bm-unplaced">Not placed</div>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <p class="empty-state">No combatants in this encounter.</p>
+      {% endfor %}
+    </div>
+
+    <div class="bm-sidebar-footer">
+      <a href="{% url 'encounters:detail' encounter.pk %}" class="btn btn-primary btn-full">Back to Combat</a>
+    </div>
+  </aside>
+</div>
+
+<script id="combatants-data" type="application/json">{{ combatants_json }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+var ENCOUNTER_PK = {{ encounter.pk }};
+var GRID_COLS = {{ encounter.grid_cols }};
+var GRID_ROWS = {{ encounter.grid_rows }};
+var UPDATE_URL_TEMPLATE = "{% url 'encounters:update_position' encounter.pk 0 %}".replace('/0/', '/{id}/');
+var CSRF_TOKEN = document.querySelector('[name=csrfmiddlewaretoken]') ? document.querySelector('[name=csrfmiddlewaretoken]').value : getCookie('csrftoken');
+function getCookie(name) {
+  var v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+  return v ? v[2] : null;
+}
+CSRF_TOKEN = getCookie('csrftoken');
+</script>
+<script src="{% static 'js/battle_map.js' %}"></script>
+{% endblock %}

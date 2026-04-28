@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Items — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Items</h1>
+  <a href="{% url 'items:create' %}" class="btn btn-primary">+ New Item</a>
+</div>
+
+<div class="filter-bar">
+  <a href="?" class="btn btn-filter {% if not current_type %}active{% endif %}">All</a>
+  {% for val, label in item_types %}
+  <a href="?type={{ val }}" class="btn btn-filter {% if current_type == val %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if items %}
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Type</th><th>Weight</th><th>Value</th><th>Details</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td><a href="{% url 'items:detail' item.pk %}">{{ item.name }}</a></td>
+      <td><span class="badge badge-item-{{ item.item_type }}">{{ item.get_item_type_display }}</span></td>
+      <td>{{ item.weight }} lb</td>
+      <td>{{ item.value_gp }} gp</td>
+      <td class="text-muted">
+        {% if item.item_type == 'weapon' and item.weapon_detail %}{{ item.weapon_detail.damage_dice }} {{ item.weapon_detail.get_damage_type_display }}
+        {% elif item.item_type == 'armor' and item.armor_detail %}AC +{{ item.armor_detail.ac_bonus }}
+        {% endif %}
+      </td>
+      <td class="table-actions">
+        <a href="{% url 'items:edit' item.pk %}" class="btn btn-secondary btn-xs">Edit</a>
+        <a href="{% url 'items:delete' item.pk %}" class="btn btn-danger btn-xs">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="empty-state-box">
+  <p>No items found. <a href="{% url 'items:create' %}">Create your first item</a></p>
+</div>
+{% endif %}
+{% endblock %}

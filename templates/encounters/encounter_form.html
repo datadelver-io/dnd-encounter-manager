@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit {{ object.name }}{% else %}New Encounter{% endif %} — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% if object %}Edit {{ object.name }}{% else %}New Encounter{% endif %}</h1>
+</div>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% for field in form %}
+  <div class="form-group">
+    <label class="form-label">{{ field.label }}</label>
+    {{ field }}
+    {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% if object %}Save Changes{% else %}Create Encounter{% endif %}</button>
+    {% if object %}
+    <a href="{% url 'encounters:detail' object.pk %}" class="btn btn-secondary">Cancel</a>
+    {% else %}
+    <a href="{% url 'encounters:list' %}" class="btn btn-secondary">Cancel</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

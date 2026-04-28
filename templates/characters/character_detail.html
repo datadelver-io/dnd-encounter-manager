@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ character.name }} — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ character.name }}</h1>
+    <p class="character-subtitle">
+      Level {{ character.level }}
+      {{ character.get_race_display }}
+      {{ character.get_char_class_display }}
+      {% if character.is_npc %}<span class="badge badge-npc">NPC</span>{% else %}<span class="badge badge-pc">PC</span>{% endif %}
+    </p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'characters:edit' character.pk %}" class="btn btn-secondary">Edit</a>
+    <a href="{% url 'characters:delete' character.pk %}" class="btn btn-danger">Delete</a>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="detail-card">
+    <h2>Combat Stats</h2>
+    <div class="combat-stats-row">
+      <div class="combat-stat">
+        <div class="combat-stat-label">HP</div>
+        <div class="combat-stat-value">{{ character.hp_current }}<span class="hp-max">/{{ character.hp_max }}</span></div>
+        <div class="hp-bar-container">
+          <div class="hp-bar {% if character.hp_percent < 25 %}hp-critical{% endif %}" style="width:{{ character.hp_percent }}%"></div>
+        </div>
+      </div>
+      <div class="combat-stat">
+        <div class="combat-stat-label">AC</div>
+        <div class="combat-stat-value">{{ character.armor_class }}</div>
+      </div>
+      <div class="combat-stat">
+        <div class="combat-stat-label">Level</div>
+        <div class="combat-stat-value">{{ character.level }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-card">
+    <h2>Ability Scores</h2>
+    {% with stats=character_stats %}
+    <div class="stat-block-grid">
+      <div class="stat-cell">
+        <div class="stat-label">STR</div>
+        <div class="stat-value">{{ character.strength }}</div>
+        <div class="stat-modifier">{% if character.str_modifier >= 0 %}+{% endif %}{{ character.str_modifier }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">DEX</div>
+        <div class="stat-value">{{ character.dexterity }}</div>
+        <div class="stat-modifier">{% if character.dex_modifier >= 0 %}+{% endif %}{{ character.dex_modifier }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">CON</div>
+        <div class="stat-value">{{ character.constitution }}</div>
+        <div class="stat-modifier">{% if character.con_modifier >= 0 %}+{% endif %}{{ character.con_modifier }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">INT</div>
+        <div class="stat-value">{{ character.intelligence }}</div>
+        <div class="stat-modifier">{% if character.int_modifier >= 0 %}+{% endif %}{{ character.int_modifier }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">WIS</div>
+        <div class="stat-value">{{ character.wisdom }}</div>
+        <div class="stat-modifier">{% if character.wis_modifier >= 0 %}+{% endif %}{{ character.wis_modifier }}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">CHA</div>
+        <div class="stat-value">{{ character.charisma }}</div>
+        <div class="stat-modifier">{% if character.cha_modifier >= 0 %}+{% endif %}{{ character.cha_modifier }}</div>
+      </div>
+    </div>
+    {% endwith %}
+  </section>
+</div>
+
+<div class="detail-grid">
+  <section class="detail-card">
+    <div class="section-header">
+      <h2>Inventory</h2>
+      <a href="{% url 'characters:inventory' character.pk %}" class="btn btn-secondary btn-sm">Manage</a>
+    </div>
+    {% if character.inventory.all %}
+    <table class="table table-compact">
+      <thead><tr><th>Item</th><th>Qty</th><th>Weight</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for inv in character.inventory.all %}
+        <tr>
+          <td><a href="{% url 'items:detail' inv.item.pk %}">{{ inv.item.name }}</a></td>
+          <td>{{ inv.quantity }}</td>
+          <td>{{ inv.item.weight }} lb</td>
+          <td class="text-muted">{{ inv.notes }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No items in inventory. <a href="{% url 'characters:inventory' character.pk %}">Add items</a></p>
+    {% endif %}
+  </section>
+
+  <section class="detail-card">
+    <div class="section-header">
+      <h2>Equipment</h2>
+      <a href="{% url 'characters:equipment' character.pk %}" class="btn btn-secondary btn-sm">Manage</a>
+    </div>
+    <div class="equipment-grid">
+      {% for slot in character.equipment_slots.all %}
+      <div class="equipment-slot">
+        <div class="slot-label">{{ slot.get_slot_display }}</div>
+        <div class="slot-item {% if not slot.item %}slot-empty{% endif %}">
+          {% if slot.item %}
+            <a href="{% url 'items:detail' slot.item.pk %}">{{ slot.item.name }}</a>
+          {% else %}
+            — Empty —
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

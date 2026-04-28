@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Encounters — D&D Encounter Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Encounters</h1>
+  <a href="{% url 'encounters:create' %}" class="btn btn-primary">+ New Encounter</a>
+</div>
+
+<div class="filter-bar">
+  <a href="?" class="btn btn-filter {% if not current_status %}active{% endif %}">All</a>
+  {% for val, label in statuses %}
+  <a href="?status={{ val }}" class="btn btn-filter {% if current_status == val %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if encounters %}
+<div class="encounter-list">
+  {% for enc in encounters %}
+  <div class="encounter-card encounter-{{ enc.status }}">
+    <div class="encounter-card-info">
+      <h3><a href="{% url 'encounters:detail' enc.pk %}">{{ enc.name }}</a></h3>
+      {% if enc.description %}<p class="encounter-desc">{{ enc.description|truncatewords:20 }}</p>{% endif %}
+    </div>
+    <div class="encounter-card-meta">
+      <span class="badge badge-{{ enc.status }}">{{ enc.get_status_display }}</span>
+      <span class="round-badge">Round {{ enc.current_round }}</span>
+      <span class="combatant-count">{{ enc.combatants.count }} combatants</span>
+    </div>
+    <div class="encounter-card-actions">
+      <a href="{% url 'encounters:detail' enc.pk %}" class="btn btn-primary btn-sm">Open</a>
+      <a href="{% url 'encounters:edit' enc.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+      {% if enc.status != 'active' %}
+      <a href="{% url 'encounters:delete' enc.pk %}" class="btn btn-danger btn-sm">Delete</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="empty-state-box">
+  <p>No encounters yet. <a href="{% url 'encounters:create' %}">Create your first encounter</a></p>
+</div>
+{% endif %}
+{% endblock %}
